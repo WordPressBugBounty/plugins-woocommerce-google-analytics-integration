@@ -3,7 +3,7 @@ Contributors: woocommerce, automattic, claudiosanches, bor0, royho, laurendaviss
 Tags: woocommerce, google analytics
 Requires at least: 7.0
 Tested up to: 7.1
-Stable tag: 2.4.5
+Stable tag: 2.5.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -48,6 +48,14 @@ Duplicate Google Analytics code causes a conflict in tracking. Remove any other 
 
 == Changelog ==
 
+= 2.5.0 - 2026-12-02 =
+* Add - Send the `view_cart` event when the cart page is viewed, with a setting to turn it off.
+* Fix - Block checkout events no longer count Product Bundles, Composite Products or Mix and Match items twice in the event value.
+* Fix - Keep coupon and discounted cart values up to date in classic checkout shipping and payment events.
+* Fix - Report `add_to_cart` from block product grid buttons only once the store accepts the add, so refused adds are no longer counted.
+* Fix - Report decimal quantities (for example 0.5 kg) correctly in add to cart and remove from cart events.
+* Fix - Send the unit price, not the line total, as the item price in cart and checkout events, and send the coupon on classic checkout events.
+
 = 2.4.5 - 2026-11-24 =
 * Fix - Keep cart events right after coupons and removals.
 * Fix - Send `add_to_cart` once, not twice, for a click on the "Add to cart" button of a block product grid.
@@ -63,15 +71,5 @@ Duplicate Google Analytics code causes a conflict in tracking. Remove any other 
 * Dev - Run the JavaScript unit tests in CI and update the README.
 * Fix - Send `add_to_cart` once, not twice, when "Redirect to the cart page after successful addition" is off.
 * Fix - Stop sending the purchase event for failed and cancelled orders, so a later successful payment for the same order is still tracked.
-
-= 2.4.3 - 2026-10-12 =
-* Fix - Report the catalog price of Composite Products instead of 0 in `view_item`, `view_item_list`, `select_content` and `add_to_cart` events.
-* Update - Bump the minimum required WooCommerce version to 11.1 and the compatibility version to 11.2.
-
-= 2.4.2 - 2026-09-08 =
-* Declare compatibility with WooCommerce 11.1.0.
-* Dev - Pin GitHub Actions and their nested dependencies to immutable commit SHAs.
-* Fix - Strip the order key and other sensitive query parameters from the page URL and referrer sent to Google Analytics, and send an explicit denied consent state for undecided visitors on opt-in sites.
-* Update GitHub Action references.
 
 [See changelog for all versions](https://raw.githubusercontent.com/woocommerce/woocommerce-google-analytics-integration/trunk/changelog.txt).

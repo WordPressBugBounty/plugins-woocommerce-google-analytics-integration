@@ -53,10 +53,65 @@ class WC_Google_Gtag_JS extends WC_Abstract_Google_Analytics_JS {
 
 		$this->map_hooks();
 
+		add_action(
+			'woocommerce_checkout_before_order_review',
+			array( $this, 'render_checkout_cart_data' )
+		);
+
+		add_filter(
+			'woocommerce_update_order_review_fragments',
+			array( $this, 'update_checkout_cart_fragment' )
+		);
+
 		$this->register_scripts();
 		// Setup frontend scripts
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_tracker' ), 5 );
 		add_action( 'wp_footer', array( $this, 'inline_script_data' ) );
+	}
+
+	/**
+	 * Render the current classic checkout cart data.
+	 *
+	 * @since 2.5.0
+	 * @return void
+	 */
+	public function render_checkout_cart_data(): void {
+		if ( 'yes' !== $this->get_setting( 'ga_enhanced_checkout_process_enabled' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The fragment is escaped when built.
+		echo $this->get_checkout_cart_fragment();
+	}
+
+	/**
+	 * Build the checkout cart data fragment.
+	 *
+	 * @since 2.5.0
+	 * @return string
+	 */
+	private function get_checkout_cart_fragment(): string {
+		return sprintf(
+			'<div id="ga4w-checkout-cart" hidden data-cart="%s"></div>',
+			esc_attr( wp_json_encode( $this->get_formatted_cart() ) ?: '' )
+		);
+	}
+
+	/**
+	 * Refresh tracking data after classic checkout updates.
+	 *
+	 * @since 2.5.0
+	 * @param array $fragments Checkout fragments.
+	 * @return array
+	 */
+	public function update_checkout_cart_fragment( $fragments ): array {
+		if ( 'yes' !== $this->get_setting( 'ga_enhanced_checkout_process_enabled' ) ) {
+			return $fragments;
+		}
+
+		$fragments['#ga4w-checkout-cart'] = $this->get_checkout_cart_fragment();
+
+		return $fragments;
 	}
 
 	/**
@@ -311,6 +366,25 @@ class WC_Google_Gtag_JS extends WC_Abstract_Google_Analytics_JS {
 				);
 			}
 		);
+
+		add_action( 'wp_head', array( $this, 'maybe_append_view_cart_event' ) );
+	}
+
+	/**
+	 * Mark `view_cart` for tracking when the cart page shows a non-empty cart.
+	 *
+	 * The Cart block doesn't run the classic cart hooks, so this checks the page instead.
+	 *
+	 * @since 2.5.0
+	 *
+	 * @return void
+	 */
+	public function maybe_append_view_cart_event(): void {
+		if ( ! is_cart() || ! WC()->cart || WC()->cart->is_empty() ) {
+			return;
+		}
+
+		$this->append_event( 'view_cart' );
 	}
 
 	/**
@@ -574,6 +648,7 @@ class WC_Google_Gtag_JS extends WC_Abstract_Google_Analytics_JS {
 			'purchase'          => 'ga_ecommerce_tracking_enabled',
 			'add_to_cart'       => 'ga_event_tracking_enabled',
 			'remove_from_cart'  => 'ga_enhanced_remove_from_cart_enabled',
+			'view_cart'         => 'ga_enhanced_view_cart_enabled',
 			'view_item_list'    => 'ga_enhanced_product_impression_enabled',
 			'select_content'    => 'ga_enhanced_product_click_enabled',
 			'view_item'         => 'ga_enhanced_product_detail_view_enabled',
